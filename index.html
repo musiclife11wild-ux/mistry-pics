@@ -1,0 +1,1933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mistry Pics — Interactive Mystery Gift Photo Gallery</title>
+  <style>
+    :root {
+      --bg: #090910;
+      --bg-soft: #121220;
+      --card: rgba(24, 24, 42, 0.78);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --text: #f5f5fa;
+      --muted: #a1a1c2;
+      --accent: #ff3e8a;
+      --accent-2: #7c4dff;
+      --gold: #ffc857;
+      --cyan: #00e5ff;
+      --danger: #ff4d6d;
+      --success: #2ee59d;
+      --radius: 18px;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(124, 77, 255, 0.22), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(255, 62, 138, 0.2), transparent 34%),
+        radial-gradient(circle at 50% 90%, rgba(0, 229, 255, 0.12), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Top Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(18px);
+      background: rgba(9, 9, 16, 0.8);
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .nav-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.35rem;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 22px rgba(255, 62, 138, 0.45);
+      font-size: 1.3rem;
+    }
+
+    .brand span.highlight {
+      background: linear-gradient(90deg, #ff7eb3, #ffc857);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .credit-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(255, 200, 87, 0.16), rgba(255, 62, 138, 0.14));
+      border: 1px solid rgba(255, 200, 87, 0.38);
+      font-weight: 700;
+      color: var(--gold);
+      font-size: 0.95rem;
+      transition: transform 0.25s ease;
+    }
+
+    .credit-pill.bump {
+      transform: scale(1.1);
+      box-shadow: 0 0 24px rgba(255, 200, 87, 0.45);
+    }
+
+    .btn {
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 10px 16px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border: none;
+      box-shadow: 0 8px 24px rgba(255, 62, 138, 0.32);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #ff5196, #8b62ff);
+      box-shadow: 0 10px 28px rgba(255, 62, 138, 0.46);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #ffb703, #fb8500);
+      color: #160f00;
+      border: none;
+      font-weight: 700;
+    }
+
+    .btn-danger {
+      background: rgba(255, 77, 109, 0.2);
+      border: 1px solid rgba(255, 77, 109, 0.45);
+      color: #ff99ac;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      border-radius: 9px;
+    }
+
+    /* Welcome Top-Up Banner */
+    .topup-banner {
+      max-width: 1240px;
+      margin: 18px auto 0;
+      padding: 0 20px;
+    }
+
+    .topup-card {
+      background: linear-gradient(120deg, rgba(255, 200, 87, 0.18), rgba(124, 77, 255, 0.22), rgba(255, 62, 138, 0.18));
+      border: 1px solid rgba(255, 200, 87, 0.42);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      animation: pulseGlow 2.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 10px 30px rgba(255, 200, 87, 0.12); }
+      50% { box-shadow: 0 10px 36px rgba(255, 200, 87, 0.28); }
+    }
+
+    .topup-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topup-badge {
+      background: var(--gold);
+      color: #191200;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      letter-spacing: 0.4px;
+    }
+
+    /* Hero */
+    .hero {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 20px 18px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.8rem, 3.3vw, 2.7rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 650px;
+      font-size: 0.98rem;
+    }
+
+    /* Filter Bar */
+    .controls-bar {
+      max-width: 1240px;
+      margin: 10px auto 22px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.86rem;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(124, 77, 255, 0.35);
+    }
+
+    .search-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 9px 14px;
+      color: var(--text);
+      min-width: 240px;
+      outline: none;
+      font-size: 0.9rem;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+    }
+
+    /* Mystery Gifts Grid */
+    .gallery-grid {
+      max-width: 1240px;
+      margin: 0 auto 60px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 22px;
+    }
+
+    .gift-card {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 20px;
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .gift-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(255, 62, 138, 0.16), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .gift-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(255, 62, 138, 0.5);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5), 0 0 28px rgba(255, 62, 138, 0.18);
+    }
+
+    .gift-card:hover::before {
+      opacity: 1;
+    }
+
+    .gift-card.locked-expired {
+      opacity: 0.68;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .card-top-badges {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge-18 {
+      background: rgba(255, 77, 109, 0.22);
+      color: #ff758f;
+      border: 1px solid rgba(255, 77, 109, 0.45);
+    }
+
+    .badge-snap {
+      background: rgba(0, 229, 255, 0.16);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 229, 255, 0.4);
+    }
+
+    .badge-normal {
+      background: rgba(124, 77, 255, 0.2);
+      color: #b8a3ff;
+      border: 1px solid rgba(124, 77, 255, 0.4);
+    }
+
+    .badge-unlocked {
+      background: rgba(46, 229, 157, 0.18);
+      color: var(--success);
+      border: 1px solid rgba(46, 229, 157, 0.4);
+    }
+
+    .badge-expired {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .gift-box-stage {
+      position: relative;
+      height: 155px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .gift-box-glow {
+      position: absolute;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      filter: blur(26px);
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .gift-icon-big {
+      font-size: 4.1rem;
+      z-index: 2;
+      transition: transform 0.3s ease;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+    }
+
+    .gift-card:hover .gift-icon-big {
+      transform: scale(1.12) rotate(-5deg);
+    }
+
+    .gift-ribbon-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(9, 9, 16, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--muted);
+      white-space: nowrap;
+      z-index: 2;
+    }
+
+    .gift-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .gift-hint {
+      font-size: 0.87rem;
+      color: var(--muted);
+      min-height: 40px;
+    }
+
+    .gift-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .tag-chip {
+      font-size: 0.74rem;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #d2d2ea;
+    }
+
+    .gift-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.85rem;
+    }
+
+    .owner-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .cost-label {
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 12, 0.82);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #141426;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 540px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      position: relative;
+      max-height: 92vh;
+      overflow-y: auto;
+      animation: popIn 0.22s ease;
+    }
+
+    .modal-wide {
+      max-width: 820px;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #d7d7ee;
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 10px 13px;
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: var(--accent);
+    }
+
+    .textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .icon-picker {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .icon-option {
+      font-size: 1.6rem;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid transparent;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .icon-option.selected {
+      border-color: var(--accent);
+      background: rgba(255, 62, 138, 0.16);
+      transform: scale(1.05);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      margin-bottom: 10px;
+    }
+
+    /* Protected Canvas Photo Viewer */
+    .protected-stage {
+      position: relative;
+      background: #07070e;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .protected-stage.blurred canvas {
+      filter: blur(28px) brightness(0.4);
+      transition: filter 0.15s ease;
+    }
+
+    .protected-canvas {
+      max-width: 100%;
+      max-height: 430px;
+      border-radius: 12px;
+      display: block;
+      pointer-events: none;
+    }
+
+    .snap-cover-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 9, 16, 0.92);
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+      padding: 20px;
+      z-index: 4;
+    }
+
+    .snap-cover-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    .blur-warning-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 9, 16, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      z-index: 6;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .protected-stage.blurred .blur-warning-overlay {
+      display: flex;
+    }
+
+    .viewer-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .snap-timer-bar {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .snap-timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--accent));
+      transition: width 0.2s linear;
+    }
+
+    /* Admin Table */
+    .admin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .admin-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 340px;
+    }
+
+    .toast {
+      background: #1a1a32;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-left: 4px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: 12px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+      font-size: 0.9rem;
+      font-weight: 600;
+      animation: slideIn 0.25s ease;
+    }
+
+    .toast.gold { border-left-color: var(--gold); }
+    .toast.success { border-left-color: var(--success); }
+    .toast.danger { border-left-color: var(--danger); }
+
+    @keyframes slideIn {
+      from { transform: translateX(24px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    footer {
+      border-top: 1px solid var(--card-border);
+      padding: 22px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .muted-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .pill-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body class="no-select">
+
+  <!-- Header -->
+  <header>
+    <div class="nav-inner">
+      <div class="brand" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+        <div class="brand-logo">🎁</div>
+        <div>Mistry <span class="highlight">Pics</span></div>
+      </div>
+
+      <div class="nav-actions">
+        <div id="creditPill" class="credit-pill" title="Your available credits">
+          🪙 <span id="creditCount">500</span> Credits
+        </div>
+        <button class="btn" onclick="openReferralModal()">🔗 Share &amp; Earn</button>
+        <button id="myGiftBtn" class="btn btn-primary" onclick="openUploadOrAuth()">➕ My Mystery Gift (+50 🪙)</button>
+        <button id="authBtn" class="btn" onclick="openAuthModal()">👤 Login / Sign Up</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Free 500 Credit Top-Up Banner -->
+  <section class="topup-banner" id="topupBanner">
+    <div class="topup-card">
+      <div class="topup-left">
+        <span class="topup-badge">WELCOME TOP-UP</span>
+        <div>
+          <strong>🎉 500 Free Credits Topped Up!</strong>
+          <span class="muted-note"> Open any Mystery Gift (-50 🪙), upload your own (+50 🪙), or invite friends for bonus credits.</span>
+        </div>
+      </div>
+      <button class="btn btn-sm" onclick="document.getElementById('topupBanner').style.display='none'">Got it</button>
+    </div>
+  </section>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div>
+      <h1>Unbox People's <span style="color: var(--accent);">Mystery Gifts</span></h1>
+      <p>
+        Every account owns one Mystery Gift box. Check the hints, icon, and vibe tags before you spend 50 credits to unlock — or open <strong>📸 Snap (One-Time View)</strong> gifts before they disappear forever.
+      </p>
+    </div>
+    <div id="userStatusBadge" class="pill-info">
+      Guest Mode · Sign in with username &amp; password to create your gift
+    </div>
+  </section>
+
+  <!-- Filters & Search -->
+  <section class="controls-bar">
+    <div class="filter-tabs" id="filterTabs">
+      <button class="tab-btn active" data-filter="all">All Gifts</button>
+      <button class="tab-btn" data-filter="normal">🖼️ Gallery Gifts</button>
+      <button class="tab-btn" data-filter="snap">📸 Snap (One-Time)</button>
+      <button class="tab-btn" data-filter="18+">🔞 18+ Gifts</button>
+    </div>
+    <input id="searchInput" class="search-box" type="text" placeholder="Search hints, tags, or creators..." />
+  </section>
+
+  <!-- Mystery Gift Grid -->
+  <main class="gallery-grid" id="galleryGrid"></main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-inner">
+      <div>🎁 <strong>Mistry Pics</strong> — 1 Account = 1 Mystery Gift · Protected Canvas Viewing</div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <span class="muted-note">Right-click, drag &amp; save shortcuts disabled.</span>
+        <button class="btn btn-sm" onclick="openAdminModal()">🛡️ Admin Access</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Auth Modal (Username + Password + Mystery Icon) -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>👤 Sign In / Create Account</h2>
+        <button class="close-btn" onclick="closeModal('authModal')">✕</button>
+      </div>
+      <p class="muted-note" style="margin-bottom:14px;">
+        Enter just a username &amp; password, and pick your favorite Mystery Icon for your gift box.
+      </p>
+      <div class="form-group">
+        <label for="authUsername">Username</label>
+        <input id="authUsername" class="input" type="text" placeholder="e.g. shadow_fox" maxlength="24" />
+      </div>
+      <div class="form-group">
+        <label for="authPassword">Password</label>
+        <input id="authPassword" class="input" type="password" placeholder="Enter password" />
+      </div>
+      <div class="form-group">
+        <label>Select Your Mystery Icon</label>
+        <div class="icon-picker" id="iconPicker"></div>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
+        <button id="logoutBtn" class="btn btn-danger" style="display:none;" onclick="logoutUser()">Log Out</button>
+        <button class="btn btn-primary" onclick="submitAuth()">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create / Update My Mystery Gift Modal -->
+  <div class="modal-backdrop" id="giftEditorModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>🎁 Your Mystery Gift (+50 🪙 on Upload)</h2>
+        <button class="close-btn" onclick="closeModal('giftEditorModal')">✕</button>
+      </div>
+      <p class="muted-note" style="margin-bottom:14px;">
+        1 Account = 1 Mystery Gift. Give viewers a clear hint of what's inside before they unlock it!
+      </p>
+      <div class="form-group">
+        <label for="giftTitleInput">Gift Title</label>
+        <input id="giftTitleInput" class="input" type="text" placeholder="e.g. Midnight Neon Rooftop" maxlength="48" />
+      </div>
+      <div class="form-group">
+        <label for="giftHintInput">What's Inside? (Teaser Hint for Viewers)</label>
+        <textarea id="giftHintInput" class="textarea" placeholder="Describe the vibe or contents so people know what they are unlocking..."></textarea>
+      </div>
+      <div class="form-group">
+        <label for="giftTagsInput">Tags (comma separated)</label>
+        <input id="giftTagsInput" class="input" type="text" placeholder="e.g. Aesthetic, Night, Travel" />
+      </div>
+      <div class="toggle-row">
+        <div>
+          <strong>📸 Snap Mode (One-Time View)</strong>
+          <div class="muted-note">Each viewer can open this gift only once (with 10s timer &amp; Hold-to-View).</div>
+        </div>
+        <input id="giftSnapToggle" type="checkbox" style="width:20px; height:20px; accent-color:var(--cyan);" />
+      </div>
+      <div class="toggle-row">
+        <div>
+          <strong>🔞 Mark as 18+ Content</strong>
+          <div class="muted-note">Viewers must confirm they are 18+ before opening.</div>
+        </div>
+        <input id="gift18Toggle" type="checkbox" style="width:20px; height:20px; accent-color:var(--danger);" />
+      </div>
+      <div class="form-group" style="margin-top:12px;">
+        <label for="giftPhotosInput">Upload Photos (1–5 images)</label>
+        <input id="giftPhotosInput" class="input" type="file" accept="image/*" multiple />
+        <div id="uploadPreviewInfo" class="muted-note" style="margin-top:6px;"></div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+        <button class="btn" onclick="closeModal('giftEditorModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveMyMysteryGift()">Publish Mystery Gift</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 18+ Age Gate Modal -->
+  <div class="modal-backdrop" id="ageGateModal">
+    <div class="modal" style="max-width:430px; text-align:center;">
+      <div style="font-size:3rem; margin-bottom:8px;">🔞</div>
+      <h2 style="margin-bottom:8px;">18+ Age Verification</h2>
+      <p class="muted-note" style="margin-bottom:20px;">
+        This Mystery Gift is marked <strong>18+</strong>. Are you 18 years of age or older?
+      </p>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button class="btn" onclick="closeModal('ageGateModal')">No, Take Me Back</button>
+        <button class="btn btn-danger" onclick="confirmAgeAndProceed()">Yes, I am 18+</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unlock Confirmation Modal -->
+  <div class="modal-backdrop" id="unlockModal">
+    <div class="modal" style="max-width:450px;">
+      <div class="modal-header">
+        <h2 id="unlockTitle">Unlock Mystery Gift</h2>
+        <button class="close-btn" onclick="closeModal('unlockModal')">✕</button>
+      </div>
+      <div id="unlockSummary" style="margin-bottom:16px;"></div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="btn" onclick="closeModal('unlockModal')">Cancel</button>
+        <button class="btn btn-gold" onclick="confirmUnlockGift()">🔓 Unlock (-50 🪙)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Protected Photo / Snap Viewer Modal -->
+  <div class="modal-backdrop" id="viewerModal">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="viewerTitle">Mystery Gift</h2>
+          <div id="viewerSubtitle" class="muted-note"></div>
+        </div>
+        <button class="close-btn" onclick="closeViewer()">✕</button>
+      </div>
+
+      <div id="protectedStage" class="protected-stage">
+        <canvas id="protectedCanvas" class="protected-canvas"></canvas>
+
+        <!-- Snap Hold-to-View Overlay -->
+        <div id="snapOverlay" class="snap-cover-overlay hidden">
+          <div style="font-size:2.8rem;">📸</div>
+          <h3>One-Time View Snap</h3>
+          <p class="muted-note" style="max-width:360px;">
+            Hold the button below to reveal this photo. Once the 10s timer ends or you close it, this gift locks permanently for you.
+          </p>
+          <button id="holdToViewBtn" class="btn btn-primary">👆 Press &amp; Hold to View Snap</button>
+        </div>
+
+        <!-- Focus Loss Blur Protection -->
+        <div class="blur-warning-overlay">
+          🛡️ Window focus lost — Photo hidden to protect creator privacy. Click back here to resume.
+        </div>
+      </div>
+
+      <div id="snapTimerWrap" style="display:none;">
+        <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:0.82rem; color:var(--cyan);">
+          <span>📸 One-Time Snap Active</span>
+          <span id="snapSecondsLeft">10s remaining</span>
+        </div>
+        <div class="snap-timer-bar">
+          <div id="snapTimerFill" class="snap-timer-fill"></div>
+        </div>
+      </div>
+
+      <div class="viewer-nav">
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm" onclick="prevPhoto()">◀ Prev</button>
+          <span id="photoCounter" class="pill-info">1 / 1</span>
+          <button class="btn btn-sm" onclick="nextPhoto()">Next ▶</button>
+        </div>
+        <div class="pill-info">🛡️ Watermarked &amp; Anti-Save Protected</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Referral Share Modal -->
+  <div class="modal-backdrop" id="referralModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>🔗 Share &amp; Earn Free Credits</h2>
+        <button class="close-btn" onclick="closeModal('referralModal')">✕</button>
+      </div>
+      <p class="muted-note" style="margin-bottom:14px;">
+        Share your personal Mistry Pics link. When someone joins through your link, you earn <strong>+100 Free Credits</strong>!
+      </p>
+      <div class="form-group">
+        <label>Your Referral Link</label>
+        <input id="referralLinkInput" class="input" type="text" readonly />
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="copyReferralLink()">📋 Copy Invite Link</button>
+        <button class="btn btn-gold" onclick="simulateReferralJoin()">✨ Test Referral Visit (+100 🪙)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Panel Modal -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h2>🛡️ Owner Admin Panel (Inspect &amp; Download Data)</h2>
+        <button class="close-btn" onclick="closeModal('adminModal')">✕</button>
+      </div>
+
+      <div id="adminLoginBox">
+        <p class="muted-note" style="margin-bottom:12px;">
+          Demo admin passcode: <code>admin123</code> (Replace with server-side authentication before deploying live on GitHub + backend).
+        </p>
+        <div style="display:flex; gap:10px;">
+          <input id="adminPassInput" class="input" type="password" placeholder="Enter admin passcode" />
+          <button class="btn btn-primary" onclick="unlockAdminPanel()">Enter Admin</button>
+        </div>
+      </div>
+
+      <div id="adminDashboard" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+          <div class="pill-info">Full access to all gifts (including 18+ &amp; One-Time Snaps)</div>
+          <button class="btn btn-gold btn-sm" onclick="downloadAllDataJson()">⬇️ Download All Data (JSON)</button>
+        </div>
+        <div id="adminList" class="admin-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toastStack" class="toast-stack"></div>
+
+  <script>
+    // =========================================================
+    // 1. Constants & Initial State
+    // =========================================================
+    const STORAGE_KEY = 'mistry_pics_state_v1';
+    const MYSTERY_ICONS = ['🎁', '🔥', '🎭', '💎', '🌙', '🦋', '👑', '🔮', '🖤', '🌸'];
+    const UNLOCK_COST = 50;
+    const UPLOAD_REWARD = 50;
+    const REFERRAL_REWARD = 100;
+    const INITIAL_CREDITS = 500;
+
+    // Generate clean offline SVG art Data URLs so demo gifts always load reliably
+    function makeArtDataUrl(title, subtitle, c1, c2, emoji) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="800" height="540" viewBox="0 0 800 540">
+          <defs>
+            <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${c1}" />
+              <stop offset="100%" stop-color="${c2}" />
+            </linearGradient>
+          </defs>
+          <rect width="800" height="540" fill="url(#g)" />
+          <circle cx="170" cy="130" r="140" fill="rgba(255,255,255,0.09)" />
+          <circle cx="650" cy="420" r="180" fill="rgba(0,0,0,0.22)" />
+          <text x="400" y="235" text-anchor="middle" font-size="110">${emoji}</text>
+          <text x="400" y="330" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="34" font-weight="bold">${title}</text>
+          <text x="400" y="375" text-anchor="middle" fill="rgba(255,255,255,0.82)" font-family="Segoe UI, sans-serif" font-size="20">${subtitle}</text>
+        </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    const DEFAULT_GIFTS = [
+      {
+        id: 'gift_neon_rooftop',
+        owner: 'nova_sky',
+        icon: '🌙',
+        title: 'Midnight Neon Rooftop',
+        hint: 'City skyline lights, late-night coffee vibes & rainy street reflections.',
+        tags: ['Night', 'Aesthetic', 'City'],
+        is18Plus: false,
+        isSnap: false,
+        glow: '#7c4dff',
+        photos: [
+          makeArtDataUrl('Midnight Skyline', 'Captured above the city lights', '#1c1b4d', '#ff3e8a', '🌃'),
+          makeArtDataUrl('Neon Rain', 'Reflections on wet pavement', '#0f2027', '#7c4dff', '🌧️')
+        ]
+      },
+      {
+        id: 'gift_secret_snap',
+        owner: 'velvet_x',
+        icon: '🔥',
+        title: 'After-Hours Flash Snap',
+        hint: 'Private mirror-flash aesthetic. Opens once for 10 seconds only!',
+        tags: ['Snap', 'Flash', 'Private'],
+        is18Plus: true,
+        isSnap: true,
+        glow: '#ff4d6d',
+        photos: [
+          makeArtDataUrl('Velvet Flash #1', 'Ephemeral 10s Snap Reveal', '#3b0a22', '#ff4d6d', '🔥')
+        ]
+      },
+      {
+        id: 'gift_golden_coast',
+        owner: 'island_kai',
+        icon: '🦋',
+        title: 'Secret Sunset Cove',
+        hint: 'Hidden beach waves, golden hour silhouettes & warm ocean breeze.',
+        tags: ['Beach', 'Sunset', 'Travel'],
+        is18Plus: false,
+        isSnap: false,
+        glow: '#ffb703',
+        photos: [
+          makeArtDataUrl('Golden Horizon', 'Warm waves at dusk', '#ff6b6b', '#ffc857', '🌅'),
+          makeArtDataUrl('Palm Silhouettes', 'Calm coastal evening', '#2b193d', '#ff8c42', '🌴')
+        ]
+      },
+      {
+        id: 'gift_masked_studio',
+        owner: 'crimson_muse',
+        icon: '🎭',
+        title: 'Crimson Studio Confessions',
+        hint: 'Bold red-light portrait series. 18+ viewers only.',
+        tags: ['18+', 'Studio', 'Portraits'],
+        is18Plus: true,
+        isSnap: false,
+        glow: '#ff3e8a',
+        photos: [
+          makeArtDataUrl('Crimson Glow', 'Moody red studio session', '#240014', '#c9184a', '🎭'),
+          makeArtDataUrl('Shadow Frame', 'Minimalist silhouette study', '#120309', '#ff4d6d', '🖤')
+        ]
+      },
+      {
+        id: 'gift_crystal_snap',
+        owner: 'aqua_iris',
+        icon: '💎',
+        title: 'One-Time Mirror Drop',
+        hint: 'Quick behind-the-scenes outfit check — view once before it vanishes.',
+        tags: ['Snap', 'Fashion', 'Quick'],
+        is18Plus: false,
+        isSnap: true,
+        glow: '#00e5ff',
+        photos: [
+          makeArtDataUrl('Crystal Drop', 'One-Time View Exclusive', '#051937', '#00e5ff', '💎')
+        ]
+      },
+      {
+        id: 'gift_cherry_bloom',
+        owner: 'hana_bloom',
+        icon: '🌸',
+        title: 'Spring Film Roll',
+        hint: 'Analog 35mm flower shots, cozy cafe corners & soft pastel skies.',
+        tags: ['Film', 'Pastel', 'Cozy'],
+        is18Plus: false,
+        isSnap: false,
+        glow: '#ff85a1',
+        photos: [
+          makeArtDataUrl('Sakura Breeze', '35mm pastel film roll', '#432371', '#faae7b', '🌸')
+        ]
+      }
+    ];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            credits: typeof parsed.credits === 'number' ? parsed.credits : INITIAL_CREDITS,
+            user: parsed.user || null,
+            gifts: Array.isArray(parsed.gifts) && parsed.gifts.length ? parsed.gifts : DEFAULT_GIFTS,
+            unlockedIds: Array.isArray(parsed.unlockedIds) ? parsed.unlockedIds : [],
+            viewedSnapIds: Array.isArray(parsed.viewedSnapIds) ? parsed.viewedSnapIds : [],
+            uploadBonusClaimed: Boolean(parsed.uploadBonusClaimed),
+            referralHandled: Boolean(parsed.referralHandled)
+          };
+        }
+      } catch (e) {}
+      return {
+        credits: INITIAL_CREDITS,
+        user: null,
+        gifts: DEFAULT_GIFTS,
+        unlockedIds: [],
+        viewedSnapIds: [],
+        uploadBonusClaimed: false,
+        referralHandled: false
+      };
+    }
+
+    let state = loadState();
+    let activeFilter = 'all';
+    let selectedIcon = MYSTERY_ICONS[0];
+    let pendingGiftId = null;
+    let currentViewerGift = null;
+    let currentPhotoIdx = 0;
+    let adminModeViewer = false;
+    let snapTimerInterval = null;
+    let snapSeconds = 10;
+    let isHoldingSnap = false;
+    let uploadedImagesBuffer = [];
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Storage almost full! Try smaller images.', 'danger');
+      }
+    }
+
+    // =========================================================
+    // 2. UI Helpers & Toasts
+    // =========================================================
+    function showToast(message, type = 'default') {
+      const stack = document.getElementById('toastStack');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3400);
+    }
+
+    function updateCredits(delta, reason) {
+      state.credits = Math.max(0, state.credits + delta);
+      saveState();
+      const countEl = document.getElementById('creditCount');
+      const pill = document.getElementById('creditPill');
+      countEl.textContent = state.credits;
+      pill.classList.add('bump');
+      setTimeout(() => pill.classList.remove('bump'), 350);
+      if (reason) showToast(reason, delta >= 0 ? 'gold' : 'default');
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    // =========================================================
+    // 3. Render Header & Gallery
+    // =========================================================
+    function renderHeaderState() {
+      document.getElementById('creditCount').textContent = state.credits;
+      const authBtn = document.getElementById('authBtn');
+      const statusBadge = document.getElementById('userStatusBadge');
+      const myGiftBtn = document.getElementById('myGiftBtn');
+
+      if (state.user) {
+        authBtn.innerHTML = `${state.user.icon} ${state.user.username}`;
+        statusBadge.innerHTML = `${state.user.icon} Logged in as <strong>${state.user.username}</strong> · 1 Account = 1 Mystery Gift`;
+        const hasGift = state.gifts.some(g => g.owner === state.user.username);
+        myGiftBtn.textContent = hasGift ? '✏️ Edit My Mystery Gift' : '➕ Create My Gift (+50 🪙)';
+      } else {
+        authBtn.textContent = '👤 Login / Sign Up';
+        statusBadge.textContent = 'Guest Mode · Sign in with username & password to create your gift';
+        myGiftBtn.textContent = '➕ My Mystery Gift (+50 🪙)';
+      }
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('galleryGrid');
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      const filtered = state.gifts.filter(gift => {
+        if (activeFilter === '18+' && !gift.is18Plus) return false;
+        if (activeFilter === 'snap' && !gift.isSnap) return false;
+        if (activeFilter === 'normal' && gift.isSnap) return false;
+        if (query) {
+          const hay = `${gift.title} ${gift.hint} ${gift.owner} ${gift.tags.join(' ')}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      grid.innerHTML = '';
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--muted);">No Mystery Gifts match your filter.</div>`;
+        return;
+      }
+
+      filtered.forEach(gift => {
+        const isOwn = state.user && gift.owner === state.user.username;
+        const isUnlocked = isOwn || state.unlockedIds.includes(gift.id);
+        const isExpiredSnap = gift.isSnap && state.viewedSnapIds.includes(gift.id) && !isOwn;
+
+        const card = document.createElement('article');
+        card.className = 'gift-card' + (isExpiredSnap ? ' locked-expired' : '');
+        card.onclick = () => handleGiftClick(gift.id);
+
+        const tagsHtml = gift.tags.slice(0, 3).map(t => `<span class="tag-chip">#${escapeHtml(t)}</span>`).join('');
+
+        let statusBadge = `<span class="badge badge-normal">🖼️ Gallery</span>`;
+        if (gift.isSnap) statusBadge = `<span class="badge badge-snap">📸 One-Time Snap</span>`;
+        if (isExpiredSnap) statusBadge = `<span class="badge badge-expired">🔒 Viewed &amp; Locked</span>`;
+        else if (isUnlocked) statusBadge = `<span class="badge badge-unlocked">🔓 Unlocked</span>`;
+
+        const costText = isOwn
+          ? 'Your Gift'
+          : isExpiredSnap
+            ? 'Expired'
+            : isUnlocked
+              ? 'Open Free'
+              : `-${UNLOCK_COST} 🪙`;
+
+        card.innerHTML = `
+          <div>
+            <div class="card-top-badges">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${statusBadge}
+                ${gift.is18Plus ? '<span class="badge badge-18">18+</span>' : ''}
+              </div>
+              <span class="muted-note">${gift.photos.length} pic${gift.photos.length > 1 ? 's' : ''}</span>
+            </div>
+
+            <div class="gift-box-stage" style="margin-top:12px;">
+              <div class="gift-box-glow" style="background:${gift.glow || '#ff3e8a'};"></div>
+              <div class="gift-icon-big">${gift.icon}</div>
+              <div class="gift-ribbon-hint">${isExpiredSnap ? 'Already viewed once' : 'Click to inspect & unbox'}</div>
+            </div>
+
+            <div style="margin-top:12px;">
+              <div class="gift-title">${escapeHtml(gift.title)}</div>
+              <div class="gift-hint">${escapeHtml(gift.hint)}</div>
+              <div class="gift-tags">${tagsHtml}</div>
+            </div>
+          </div>
+
+          <div class="gift-footer">
+            <div class="owner-pill">${gift.icon} @${escapeHtml(gift.owner)}</div>
+            <div class="cost-label">${costText}</div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    // =========================================================
+    // 4. Gift Opening Flow (18+ Gate -> Credits -> Viewer)
+    // =========================================================
+    function handleGiftClick(giftId) {
+      const gift = state.gifts.find(g => g.id === giftId);
+      if (!gift) return;
+
+      const isOwn = state.user && gift.owner === state.user.username;
+      if (gift.isSnap && state.viewedSnapIds.includes(gift.id) && !isOwn) {
+        showToast('🔒 This One-Time View Snap has already been opened and locked!', 'danger');
+        return;
+      }
+
+      pendingGiftId = giftId;
+      if (gift.is18Plus) {
+        openModal('ageGateModal');
+      } else {
+        proceedAfterAgeCheck();
+      }
+    }
+
+    function confirmAgeAndProceed() {
+      closeModal('ageGateModal');
+      proceedAfterAgeCheck();
+    }
+
+    function proceedAfterAgeCheck() {
+      const gift = state.gifts.find(g => g.id === pendingGiftId);
+      if (!gift) return;
+
+      const isOwn = state.user && gift.owner === state.user.username;
+      const alreadyUnlocked = isOwn || state.unlockedIds.includes(gift.id);
+
+      if (alreadyUnlocked) {
+        launchViewer(gift, false);
+        return;
+      }
+
+      document.getElementById('unlockTitle').textContent = `${gift.icon} Unlock "${gift.title}"`;
+      document.getElementById('unlockSummary').innerHTML = `
+        <p class="muted-note" style="margin-bottom:10px;">Creator: <strong>@${escapeHtml(gift.owner)}</strong></p>
+        <p style="margin-bottom:10px;">Hint: ${escapeHtml(gift.hint)}</p>
+        <div class="pill-info">
+          ${gift.isSnap ? '📸 Mode: One-Time View Snap (locks after 1 viewing)' : '🖼️ Mode: Normal Mystery Gallery'}
+          · ${gift.photos.length} photo(s)
+        </div>
+      `;
+      openModal('unlockModal');
+    }
+
+    function confirmUnlockGift() {
+      const gift = state.gifts.find(g => g.id === pendingGiftId);
+      if (!gift) return;
+
+      if (state.credits < UNLOCK_COST) {
+        closeModal('unlockModal');
+        showToast('Not enough credits! Upload a Mystery Gift (+50) or Share link (+100).', 'danger');
+        return;
+      }
+
+      updateCredits(-UNLOCK_COST, `🔓 Unlocked "${gift.title}" (-${UNLOCK_COST} Credits)`);
+      if (!gift.isSnap && !state.unlockedIds.includes(gift.id)) {
+        state.unlockedIds.push(gift.id);
+        saveState();
+      }
+      closeModal('unlockModal');
+      renderGallery();
+      launchViewer(gift, false);
+    }
+
+    // =========================================================
+    // 5. Protected Canvas Viewer & Snap One-Time Timer
+    // =========================================================
+    function launchViewer(gift, asAdmin) {
+      currentViewerGift = gift;
+      currentPhotoIdx = 0;
+      adminModeViewer = asAdmin;
+
+      document.getElementById('viewerTitle').textContent = `${gift.icon} ${gift.title}`;
+      document.getElementById('viewerSubtitle').textContent =
+        asAdmin ? `🛡️ Admin Preview · Owner @${gift.owner}` : `By @${gift.owner} · ${gift.isSnap ? 'One-Time Snap' : 'Protected Gallery'}`;
+
+      const snapOverlay = document.getElementById('snapOverlay');
+      const timerWrap = document.getElementById('snapTimerWrap');
+      clearInterval(snapTimerInterval);
+      snapSeconds = 10;
+      isHoldingSnap = false;
+
+      if (gift.isSnap && !asAdmin && !(state.user && gift.owner === state.user.username)) {
+        snapOverlay.classList.remove('hidden');
+        timerWrap.style.display = 'block';
+        document.getElementById('snapSecondsLeft').textContent = '10s remaining';
+        document.getElementById('snapTimerFill').style.width = '100%';
+      } else {
+        snapOverlay.classList.add('hidden');
+        timerWrap.style.display = 'none';
+      }
+
+      drawCurrentPhotoOnCanvas();
+      openModal('viewerModal');
+    }
+
+    function drawCurrentPhotoOnCanvas() {
+      if (!currentViewerGift) return;
+      const canvas = document.getElementById('protectedCanvas');
+      const ctx = canvas.getContext('2d');
+      const photos = currentViewerGift.photos;
+      const src = photos[currentPhotoIdx];
+      document.getElementById('photoCounter').textContent = `${currentPhotoIdx + 1} / ${photos.length}`;
+
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 760;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        // Dynamic watermark to deter screenshots/leaks
+        const viewerTag = adminModeViewer
+          ? 'ADMIN AUDIT'
+          : (state.user ? `@${state.user.username}` : 'MISTRY PICS GUEST');
+
+        ctx.save();
+        ctx.globalAlpha = 0.22;
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 18px Segoe UI, sans-serif';
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.rotate(-0.35);
+        for (let y = -canvas.height; y < canvas.height; y += 95) {
+          for (let x = -canvas.width; x < canvas.width; x += 240) {
+            ctx.fillText(`MISTRY PICS • ${viewerTag}`, x, y);
+          }
+        }
+        ctx.restore();
+      };
+      img.src = src;
+    }
+
+    function prevPhoto() {
+      if (!currentViewerGift) return;
+      currentPhotoIdx = (currentPhotoIdx - 1 + currentViewerGift.photos.length) % currentViewerGift.photos.length;
+      drawCurrentPhotoOnCanvas();
+    }
+
+    function nextPhoto() {
+      if (!currentViewerGift) return;
+      currentPhotoIdx = (currentPhotoIdx + 1) % currentViewerGift.photos.length;
+      drawCurrentPhotoOnCanvas();
+    }
+
+    function startHoldingSnap() {
+      if (!currentViewerGift || !currentViewerGift.isSnap || adminModeViewer) return;
+      isHoldingSnap = true;
+      document.getElementById('snapOverlay').classList.add('hidden');
+      if (!state.viewedSnapIds.includes(currentViewerGift.id)) {
+        state.viewedSnapIds.push(currentViewerGift.id);
+        saveState();
+      }
+      clearInterval(snapTimerInterval);
+      snapTimerInterval = setInterval(() => {
+        if (!isHoldingSnap) return;
+        snapSeconds -= 0.2;
+        const pct = Math.max(0, (snapSeconds / 10) * 100);
+        document.getElementById('snapTimerFill').style.width = `${pct}%`;
+        document.getElementById('snapSecondsLeft').textContent = `${Math.max(0, Math.ceil(snapSeconds))}s remaining`;
+        if (snapSeconds <= 0) {
+          clearInterval(snapTimerInterval);
+          closeViewer();
+          showToast('📸 Snap timer ended — Gift locked permanently for your account.', 'gold');
+        }
+      }, 200);
+    }
+
+    function stopHoldingSnap() {
+      if (!currentViewerGift || !currentViewerGift.isSnap || adminModeViewer) return;
+      if (!isHoldingSnap) return;
+      isHoldingSnap = false;
+      clearInterval(snapTimerInterval);
+      if (snapSeconds > 0 && document.getElementById('viewerModal').classList.contains('open')) {
+        document.getElementById('snapOverlay').classList.remove('hidden');
+      }
+    }
+
+    function closeViewer() {
+      clearInterval(snapTimerInterval);
+      isHoldingSnap = false;
+      closeModal('viewerModal');
+      renderGallery();
+      currentViewerGift = null;
+    }
+
+    // Bind Hold-to-View mouse & touch events
+    const holdBtn = document.getElementById('holdToViewBtn');
+    holdBtn.addEventListener('mousedown', startHoldingSnap);
+    holdBtn.addEventListener('touchstart', e => { e.preventDefault(); startHoldingSnap(); });
+    window.addEventListener('mouseup', stopHoldingSnap);
+    window.addEventListener('touchend', stopHoldingSnap);
+
+    // =========================================================
+    // 6. Auth (Username + Password + Mystery Icon) & Gift Upload
+    // =========================================================
+    function initIconPicker() {
+      const picker = document.getElementById('iconPicker');
+      picker.innerHTML = '';
+      MYSTERY_ICONS.forEach(icon => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'icon-option' + (icon === selectedIcon ? ' selected' : '');
+        btn.textContent = icon;
+        btn.onclick = () => {
+          selectedIcon = icon;
+          initIconPicker();
+        };
+        picker.appendChild(btn);
+      });
+    }
+
+    function openAuthModal() {
+      if (state.user) {
+        document.getElementById('authUsername').value = state.user.username;
+        document.getElementById('authPassword').value = state.user.password;
+        selectedIcon = state.user.icon;
+        document.getElementById('logoutBtn').style.display = 'inline-flex';
+      } else {
+        document.getElementById('authUsername').value = '';
+        document.getElementById('authPassword').value = '';
+        document.getElementById('logoutBtn').style.display = 'none';
+      }
+      initIconPicker();
+      openModal('authModal');
+    }
+
+    function submitAuth() {
+      const username = document.getElementById('authUsername').value.trim().replace(/\s+/g, '_');
+      const password = document.getElementById('authPassword').value;
+      if (!username || !password) {
+        showToast('Please enter both username and password.', 'danger');
+        return;
+      }
+      state.user = { username, password, icon: selectedIcon };
+      saveState();
+      closeModal('authModal');
+      renderHeaderState();
+      renderGallery();
+      showToast(`${selectedIcon} Welcome, @${username}!`, 'success');
+    }
+
+    function logoutUser() {
+      state.user = null;
+      saveState();
+      closeModal('authModal');
+      renderHeaderState();
+      renderGallery();
+      showToast('Logged out.');
+    }
+
+    function openUploadOrAuth() {
+      if (!state.user) {
+        showToast('Sign in first with username, password & Mystery Icon!', 'gold');
+        openAuthModal();
+        return;
+      }
+      const existing = state.gifts.find(g => g.owner === state.user.username);
+      uploadedImagesBuffer = existing ? [...existing.photos] : [];
+      document.getElementById('giftTitleInput').value = existing ? existing.title : '';
+      document.getElementById('giftHintInput').value = existing ? existing.hint : '';
+      document.getElementById('giftTagsInput').value = existing ? existing.tags.join(', ') : '';
+      document.getElementById('giftSnapToggle').checked = existing ? existing.isSnap : false;
+      document.getElementById('gift18Toggle').checked = existing ? existing.is18Plus : false;
+      document.getElementById('giftPhotosInput').value = '';
+      document.getElementById('uploadPreviewInfo').textContent = existing
+        ? `Currently has ${existing.photos.length} photo(s). Choose files to replace.`
+        : 'Select 1 to 5 photos from your device.';
+      openModal('giftEditorModal');
+    }
+
+    document.getElementById('giftPhotosInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files).slice(0, 5);
+      if (!files.length) return;
+      uploadedImagesBuffer = [];
+      for (const file of files) {
+        const dataUrl = await compressImageToDataUrl(file, 900);
+        uploadedImagesBuffer.push(dataUrl);
+      }
+      document.getElementById('uploadPreviewInfo').textContent = `✅ Ready: ${uploadedImagesBuffer.length} photo(s) loaded.`;
+    });
+
+    function compressImageToDataUrl(file, maxSize) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.82));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function saveMyMysteryGift() {
+      if (!state.user) return;
+      const title = document.getElementById('giftTitleInput').value.trim();
+      const hint = document.getElementById('giftHintInput').value.trim();
+      const tagsRaw = document.getElementById('giftTagsInput').value;
+      const isSnap = document.getElementById('giftSnapToggle').checked;
+      const is18Plus = document.getElementById('gift18Toggle').checked;
+
+      if (!title || !hint) {
+        showToast('Please add a title and hint so viewers know what is inside!', 'danger');
+        return;
+      }
+      if (!uploadedImagesBuffer.length) {
+        showToast('Please upload at least 1 photo!', 'danger');
+        return;
+      }
+
+      const tags = tagsRaw.split(',').map(s => s.trim()).filter(Boolean);
+      const existingIdx = state.gifts.findIndex(g => g.owner === state.user.username);
+      const giftObj = {
+        id: existingIdx >= 0 ? state.gifts[existingIdx].id : `gift_${Date.now()}`,
+        owner: state.user.username,
+        icon: state.user.icon,
+        title,
+        hint,
+        tags: tags.length ? tags : ['Mystery'],
+        is18Plus,
+        isSnap,
+        glow: isSnap ? '#00e5ff' : '#ff3e8a',
+        photos: uploadedImagesBuffer
+      };
+
+      if (existingIdx >= 0) {
+        state.gifts[existingIdx] = giftObj;
+      } else {
+        state.gifts.unshift(giftObj);
+      }
+
+      if (!state.uploadBonusClaimed) {
+        state.uploadBonusClaimed = true;
+        updateCredits(UPLOAD_REWARD, `🎉 Mystery Gift published! +${UPLOAD_REWARD} Credits added!`);
+      } else {
+        saveState();
+        showToast('✅ Your Mystery Gift was updated!', 'success');
+      }
+
+      closeModal('giftEditorModal');
+      renderHeaderState();
+      renderGallery();
+    }
+
+    // =========================================================
+    // 7. Referral System
+    // =========================================================
+    function openReferralModal() {
+      const refName = state.user ? state.user.username : 'guest_creator';
+      const base = window.location.href.split('?')[0];
+      document.getElementById('referralLinkInput').value = `${base}?ref=${encodeURIComponent(refName)}`;
+      openModal('referralModal');
+    }
+
+    function copyReferralLink() {
+      const input = document.getElementById('referralLinkInput');
+      navigator.clipboard?.writeText(input.value).then(() => {
+        showToast('📋 Referral link copied! Share it to earn +100 Credits.', 'success');
+      }).catch(() => {
+        input.select();
+        document.execCommand('copy');
+        showToast('📋 Referral link copied!', 'success');
+      });
+    }
+
+    function simulateReferralJoin() {
+      updateCredits(REFERRAL_REWARD, `🔗 Friend joined via your invite! +${REFERRAL_REWARD} Free Credits!`);
+      closeModal('referralModal');
+    }
+
+    function checkUrlReferral() {
+      const params = new URLSearchParams(window.location.search);
+      const ref = params.get('ref');
+      if (ref && !state.referralHandled) {
+        state.referralHandled = true;
+        updateCredits(REFERRAL_REWARD, `🎁 Joined via @${ref}'s link! Bonus +${REFERRAL_REWARD} Credits credited!`);
+      }
+    }
+
+    // =========================================================
+    // 8. Admin Panel (Inspect Any Gift & Download Data)
+    // =========================================================
+    function openAdminModal() {
+      if (document.getElementById('adminDashboard').style.display === 'block') {
+        renderAdminList();
+      }
+      openModal('adminModal');
+    }
+
+    function unlockAdminPanel() {
+      const pass = document.getElementById('adminPassInput').value;
+      if (pass !== 'admin123') {
+        showToast('Incorrect admin passcode (demo: admin123).', 'danger');
+        return;
+      }
+      document.getElementById('adminLoginBox').style.display = 'none';
+      document.getElementById('adminDashboard').style.display = 'block';
+      renderAdminList();
+    }
+
+    function renderAdminList() {
+      const list = document.getElementById('adminList');
+      list.innerHTML = '';
+      state.gifts.forEach(gift => {
+        const row = document.createElement('div');
+        row.className = 'admin-item';
+        row.innerHTML = `
+          <div>
+            <strong>${gift.icon} ${escapeHtml(gift.title)}</strong>
+            <span class="muted-note"> · @${escapeHtml(gift.owner)} · ${gift.photos.length} photo(s) ${gift.is18Plus ? '· 18+' : ''} ${gift.isSnap ? '· Snap' : ''}</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-sm" onclick="adminOpenGift('${gift.id}')">👁️ Inspect</button>
+            <button class="btn btn-gold btn-sm" onclick="adminDownloadGift('${gift.id}')">⬇️ Download Photos</button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function adminOpenGift(giftId) {
+      const gift = state.gifts.find(g => g.id === giftId);
+      if (!gift) return;
+      closeModal('adminModal');
+      launchViewer(gift, true);
+    }
+
+    function adminDownloadGift(giftId) {
+      const gift = state.gifts.find(g => g.id === giftId);
+      if (!gift) return;
+      gift.photos.forEach((dataUrl, i) => {
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        const ext = dataUrl.startsWith('data:image/svg') ? 'svg' : 'jpg';
+        a.download = `${gift.owner}_${gift.id}_photo_${i + 1}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      });
+      showToast(`⬇️ Downloaded ${gift.photos.length} file(s) from @${gift.owner}`, 'success');
+    }
+
+    function downloadAllDataJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        credits: state.credits,
+        currentUser: state.user,
+        gifts: state.gifts
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mistry_pics_export_${Date.now()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('⬇️ Full gallery JSON exported!', 'success');
+    }
+
+    // =========================================================
+    // 9. Anti-Save & Anti-Screenshot Deterrents
+    // =========================================================
+    document.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      showToast('🛡️ Right-click is disabled on Mistry Pics.', 'danger');
+    });
+
+    document.addEventListener('dragstart', (e) => e.preventDefault());
+
+    document.addEventListener('keydown', (e) => {
+      const key = e.key.toLowerCase();
+      if (
+        e.key === 'PrintScreen' ||
+        ((e.ctrlKey || e.metaKey) && ['s', 'p', 'u'].includes(key)) ||
+        ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'j', 'c', 's'].includes(key)) ||
+        e.key === 'F12'
+      ) {
+        e.preventDefault();
+        if (document.getElementById('viewerModal').classList.contains('open')) {
+          document.getElementById('protectedStage').classList.add('blurred');
+        }
+        showToast('🛡️ Saving & capture shortcuts are blocked to protect creators.', 'danger');
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      if (document.getElementById('viewerModal').classList.contains('open')) {
+        document.getElementById('protectedStage').classList.add('blurred');
+      }
+    });
+
+    window.addEventListener('focus', () => {
+      document.getElementById('protectedStage').classList.remove('blurred');
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      const stage = document.getElementById('protectedStage');
+      if (document.hidden) stage.classList.add('blurred');
+      else stage.classList.remove('blurred');
+    });
+
+    // =========================================================
+    // 10. Filter & Search Listeners + Init
+    // =========================================================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.filter;
+        renderGallery();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', renderGallery);
+
+    // Boot
+    checkUrlReferral();
+    renderHeaderState();
+    renderGallery();
+  </script>
+</body>
+</html>
